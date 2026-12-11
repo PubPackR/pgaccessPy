@@ -57,7 +57,7 @@ if not hasattr(sfsecrets, "secret_get"):
 
 SECRET_NAME = "studyflix-postgresql-connection"
 # Field names, never values, appear in this module's error messages.
-REQUIRED_FIELDS = ("host", "port", "dbname", "user", "password")
+REQUIRED_FIELDS = ("host", "port", "dbname", "user", "password")  # noqa
 
 DEFAULT_KEY_DIR = "../../keys/PostgreSQL_DB"
 # Deliberately NOT under DEFAULT_KEY_DIR: on shiny.studyflix.info the encrypted
