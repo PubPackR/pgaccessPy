@@ -1,0 +1,16 @@
+# ruff for "Lint folders" (tools/lint_rules.md): the defaults of the ruff version pinned in
+# tools/lint-requirements.txt, plus the house rules ruff can check. tools/check_lint.py passes
+# this file with --config, so a folder's own pyproject.toml does not change what is checked.
+target-version = "py312"
+
+[lint]
+# H15, no credentials in code: hardcoded passwords passed as arguments (S106) and as
+# defaults (S107). Not S105, a string assigned to a name such as *_SECRET or *_TOKEN: it
+# flags every Secret Manager id ("studyflix-...") the house way of reading secrets needs,
+# and misses API_KEY = "...".
+# H26, no bare except: E722 is among the defaults.
+extend-select = ["S106", "S107"]
+# Not EXE001 and EXE002: they compare a shebang with the file's executable bit, which Windows
+# does not have, so the counts would differ by platform. run-image starts a .py step with
+# python3 anyway, so the bit has no effect.
+ignore = ["EXE001", "EXE002"]
