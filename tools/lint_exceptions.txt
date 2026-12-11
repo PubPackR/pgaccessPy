@@ -1,0 +1,7 @@
+# Exceptions to the lint job of .github/workflows/ci.yml (tools/lint_package.py):
+# the code-standard violations the package's Python code had when the check started, one
+# line per rule, "<rule> <count>" (ruff 0.17.6). A count above its line fails a pull
+# request, and so does one below it until the line is lowered, so the list only shrinks.
+# Asana: https://app.asana.com/0/0/1221294751996949/f
+TRY004 1
+UP031 4

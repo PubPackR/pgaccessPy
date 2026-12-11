@@ -61,3 +61,42 @@ jobs:
       - name: Run tests
         # -ra reports skips in the summary, so any future gating is visible.
         run: uv run pytest tests -v -ra
+
+  lint:
+    # Checks the package's Python code (outside tests/ and tools/) against the code
+    # standards of studyflix-apps "Lint folders" (tools/lint_package.py): a new violation
+    # fails it, and so does a count below its line until the line is lowered; the
+    # existing violations are listed in tools/lint_exceptions.txt.
+    #
+    # tools/ruff.toml and tools/lint-requirements.txt are studyflix-apps tools/ruff.toml
+    # and tools/lint-requirements.txt as of f9fa73863b1661c76a46a9f94d175dbe3ed8d679,
+    # unchanged. ruff is pinned there as in "Lint folders", because another ruff counts
+    # differently: raising it means re-recording tools/lint_exceptions.txt in the same pull
+    # request.
+    name: ruff
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      # Two commits deep: on a pull request HEAD is the merge commit GitHub built, and its
+      # first parent the base, which the runner diffs against to point at the hits on
+      # changed lines.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Install ruff 0.17.6
+        # A venv, because Ubuntu's system Python refuses pip installs (PEP 668). Pinned with
+        # its hashes, wheels only, as in "Lint folders".
+        run: |
+          set -euo pipefail
+          python3 -m venv "${RUNNER_TEMP}/venv"
+          "${RUNNER_TEMP}/venv/bin/pip" install --quiet --disable-pip-version-check \
+            --require-hashes --only-binary :all: -r tools/lint-requirements.txt
+          "${RUNNER_TEMP}/venv/bin/ruff" --version
+          echo "RUFF=${RUNNER_TEMP}/venv/bin/ruff" >> "${GITHUB_ENV}"
+
+      - name: Lint
+        env:
+          LINT_CHANGED_FROM: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: python3 tools/lint_package.py
