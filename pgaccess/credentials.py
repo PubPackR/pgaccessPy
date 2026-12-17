@@ -50,10 +50,11 @@ if not hasattr(sfsecrets, "secret_get"):
     # submodule then fails cleanly above), so this is a guard against a wiring
     # mistake, not against today's layout.
     raise ImportError(
-        "sfsecrets imported but has no secret_get(): %r. An empty directory on "
+        "sfsecrets imported but has no secret_get(): "
+        f"{getattr(sfsecrets, '__file__', None)!r}. An empty directory on "
         "sys.path imports as a namespace package, which is what an "
         "uninitialised submodule looks like -- run `git submodule update --init "
-        "--recursive` in the consuming app." % getattr(sfsecrets, "__file__", None))
+        "--recursive` in the consuming app.")
 
 SECRET_NAME = "studyflix-postgresql-connection"
 # Field names, never values, appear in this module's error messages.
@@ -126,17 +127,22 @@ class CredentialManager:
             parse_error = str(exc)
         if fields is _UNSET:
             raise RuntimeError(
-                "%s did not parse as JSON (%s). Its value is withheld from this "
-                "message on purpose." % (SECRET_NAME, parse_error))
+                f"{SECRET_NAME} did not parse as JSON ({parse_error}). Its value is "
+                "withheld from this message on purpose.")
         if not isinstance(fields, dict):
-            raise RuntimeError(
-                "%s decoded to %s, not to the JSON object this expects."
-                % (SECRET_NAME, type(fields).__name__))
+            # RuntimeError, not the TypeError that ruff's TRY004 asks for: the secret's
+            # content is wrong, not the type of an argument, and every other way the
+            # secret can be wrong raises RuntimeError too. A caller that reports these
+            # messages tells them apart by type: admanager-ingestion's
+            # do/main_check_credentials.py prints the message of an ImportError or a
+            # RuntimeError, but only the type of anything else.
+            raise RuntimeError(  # noqa: TRY004 -- a wrong secret, see the comment above
+                f"{SECRET_NAME} decoded to {type(fields).__name__}, not to the JSON "
+                "object this expects.")
         missing = [f for f in REQUIRED_FIELDS if f not in fields]
         if missing:
             raise RuntimeError(
-                "%s is missing the field(s): %s."
-                % (SECRET_NAME, ", ".join(missing)))
+                f"{SECRET_NAME} is missing the field(s): {', '.join(missing)}.")
         return fields
 
     def get_db_config(self):
