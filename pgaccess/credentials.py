@@ -133,7 +133,7 @@ class CredentialManager:
             # RuntimeError, not the TypeError that ruff's TRY004 asks for: the secret's
             # content is wrong, not the type of an argument, and every other way the
             # secret can be wrong raises RuntimeError too. A caller that reports these
-            # messages catches RuntimeError: admanager-ingestion's
+            # messages tells them apart by type: admanager-ingestion's
             # do/main_check_credentials.py prints the message of an ImportError or a
             # RuntimeError, but only the type of anything else.
             raise RuntimeError(  # noqa: TRY004 -- a wrong secret, see the comment above
