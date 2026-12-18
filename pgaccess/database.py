@@ -17,7 +17,7 @@ def connect(config=None):
     Does NOT enable autocommit."""
     if config is None:
         config = CredentialManager().get_db_config()
-    # Dynamic **config splat: keys come from the keyfile at runtime, so pyright can't
+    # Dynamic **config splat: keys come from the secret at runtime, so pyright can't
     # match them against psycopg2.connect's overloads.
     conn_kwargs = {k: v for k, v in config.items() if k != "type"}
     return psycopg2.connect(**conn_kwargs)  # pyright: ignore[reportCallIssue, reportArgumentType]

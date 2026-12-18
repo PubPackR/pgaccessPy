@@ -1,6 +1,6 @@
 [project]
 name = "pgaccess"
-version = "0.2.0"
+version = "0.3.0"
 description = "Authenticated PostgreSQL access for Studyflix Python base apps (the Python twin of Billomatics::postgres_connect)."
 readme = "README.md"
 # Matches the production interpreter on shiny.studyflix.info (/usr/bin/python3 == 3.12.3).
@@ -20,15 +20,12 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest==9.1.1",
-    # Dev-only, for the reason above. Pinned to the exact commit base-50,
-    # base-54 and base-65 vendor today, so the suite cannot go green against a
-    # different sfsecrets than the server actually runs. Bump it here whenever
-    # those submodules are bumped.
-    "sfsecrets @ git+https://github.com/PubPackR/sfsecrets@918b6cabf520f6e9a60b1fa7ee7939a211d4ce23",
-    # Was a runtime dependency while this package decrypted the keyfiles itself.
-    # Only the tests need it now, to encrypt the fixtures sfsecrets' file backend
-    # reads back; sfsecrets brings its own copy for production use.
-    "cryptography==46.0.4",
+    # Dev-only, for the reason above. Pinned to the exact commit the consuming
+    # folders vendor today (studyflix-apps admanager-ingestion and
+    # admanager-control, func/sfsecrets: sfsecrets 0.2.0), so the suite cannot go
+    # green against a different sfsecrets than the server actually runs. Bump it
+    # here whenever those submodules are bumped.
+    "sfsecrets @ git+https://github.com/PubPackR/sfsecrets@b87b352cbf1ef1f4fc93a02ddc1c5f7b2b5e335e",
 ]
 
 [build-system]

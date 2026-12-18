@@ -92,7 +92,7 @@ still apply to every new consumer.
 The host runs no dependency installation step — deploys only rsync files, and
 the `requirements.txt` in the allowlist above is copied but never installed. So
 `psycopg2` must already be hand-installed on the host, and so must everything
-sfsecrets imports: `cryptography`, `google-auth`, `requests`, `urllib3`. The
+sfsecrets imports: `google-auth`, `requests`, `urllib3`. The
 versions pinned in this `pyproject.toml` and in sfsecrets' own are the versions
 confirmed installed there.
 
@@ -109,9 +109,8 @@ All settings come from environment variables. Nothing is hardcoded per host.
 | Variable | Default | Meaning |
 |---|---|---|
 | `DB_MODE` | `server` | `server` (resolve the credential through sfsecrets) or `local` (interactive password prompt) |
-| `SF_SECRET_BACKEND` | `file` | Read by sfsecrets, not by this package. `gsm` for Google Secret Manager, `file` for the legacy encrypted keyfiles. Production sets `gsm` and sfsecrets refuses anything else there. |
-| `DB_MASTER_KEY` | — | **The `file` backend only.** Decrypts the legacy keyfiles; unused under `gsm`. |
-| `DB_KEY_DIR` | `../../keys/PostgreSQL_DB` | Directory holding the legacy encrypted keyfiles. The `file` backend only. |
+| `SF_SECRET_BACKEND` | `gsm` | Read by sfsecrets, not by this package. `gsm` for Google Secret Manager, `env` for an `SF_SECRET_` environment variable (the tests). Production sets `gsm` and sfsecrets refuses anything else there. sfsecrets 0.2.0 removed the `file` backend for the legacy encrypted keyfiles. |
+| `DB_KEY_DIR` | — | **Deprecated since 0.3.0, ignored.** Named the directory of the legacy keyfiles; setting it, or passing `key_dir` to `CredentialManager`, raises a `DeprecationWarning`. Both go in a later release. |
 | `DB_SSL_ROOT_CERT` | `../../metabase-data/postgres/eu-central-1-bundle.pem` | RDS CA bundle, verified against in server mode (`sslmode=verify-full`) |
 | `DB_LOCAL_HOST` | `localhost` | Local mode only |
 
@@ -119,8 +118,10 @@ All settings come from environment variables. Nothing is hardcoded per host.
 
 Server mode asks sfsecrets for one secret by name,
 `studyflix-postgresql-connection`, and never learns which backend answered:
-Google Secret Manager in production, the legacy encrypted keyfiles anywhere
-else. What stays in this package is the database shaping —
+Google Secret Manager in production, the `SF_SECRET_STUDYFLIX_POSTGRESQL_CONNECTION`
+environment variable on the `env` backend. Only the name is passed: `key_dir`
+belonged to the file backend, sfsecrets 0.2.0 ignores it with a warning and its
+next release refuses it. What stays in this package is the database shaping —
 `sslmode=verify-full`, the certificate path, psycopg2's keyword names. A secret
 that is not a JSON object carrying `host`, `port`, `dbname`, `user` and
 `password` is refused by field name, never by value.
@@ -129,38 +130,32 @@ One trap worth knowing before you debug it: sfsecrets considers a host to be
 production when `/etc/studyflix/production` exists **or**
 `GOOGLE_APPLICATION_CREDENTIALS` names a file that exists — and on a production
 host it refuses every backend but `gsm`. So a developer machine authenticated
-for Secret Manager cannot use the `file` backend at all; it fails with "this
+for Secret Manager cannot use the `env` backend at all; it fails with "this
 host is in production mode". Unset that variable, or set
 `SF_SECRET_BACKEND=gsm`. The test suite unsets it (`tests/test_credentials.py`)
 for exactly this reason.
 
-`DB_MASTER_KEY` is deliberately **separate** from `ADMANAGER_DECRYPT_KEY` and any
-other application secret. This package only ever knows about the database.
-
 ### Path defaults
 
-The two path defaults are **relative to the process working directory**, not to
-this package's location on disk. They resolve correctly only when the process
-runs from the root of a base-app repo laid out as a sibling of `base-data`,
-`keys` and `metabase-data`:
+The certificate default is **relative to the process working directory**, not
+to this package's location on disk. It resolves correctly only when the process
+runs from the root of a base-app laid out as a sibling of `metabase-data`:
 
 ```
-~/base-apps/<repo>/          <- process CWD
-~/keys/PostgreSQL_DB/        <- ../../keys/PostgreSQL_DB       (encrypted credentials)
+~/base-apps/<folder>/        <- process CWD
 ~/metabase-data/postgres/    <- ../../metabase-data/postgres   (RDS CA bundle)
 ```
 
-**The credentials and the certificate are in different trees**, which is easy to
-get wrong: the bundle is *not* under `keys/PostgreSQL_DB/`. It sits where
+The bundle is *not* under `keys/PostgreSQL_DB/`. It sits where
 `Billomatics::postgres_connect()` expects it, so the R and Python stacks read the
 same file. An earlier version of this package defaulted the certificate to the
 keys directory; that path does not exist on the host and every server-mode
 connection failed on it.
 
-Anywhere else — a different layout, a test runner, a container — set `DB_KEY_DIR`
-and `DB_SSL_ROOT_CERT` explicitly, or pass `key_dir` / `ssl_root_cert` to
-`CredentialManager` directly. They are constructor arguments precisely so the
-defaults never have to be fought.
+Anywhere else — a different layout, a test runner, a container — set
+`DB_SSL_ROOT_CERT` explicitly, or pass `ssl_root_cert` to `CredentialManager`
+directly. It is a constructor argument precisely so the default never has to be
+fought.
 
 ## Provenance
 

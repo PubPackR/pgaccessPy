@@ -335,7 +335,7 @@ wheels = [
 
 [[package]]
 name = "pgaccess"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "psycopg2-binary" },
@@ -343,7 +343,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "cryptography" },
     { name = "pytest" },
     { name = "sfsecrets" },
 ]
@@ -353,9 +352,8 @@ requires-dist = [{ name = "psycopg2-binary", specifier = "==2.9.10" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "cryptography", specifier = "==46.0.4" },
     { name = "pytest", specifier = "==9.1.1" },
-    { name = "sfsecrets", git = "https://github.com/PubPackR/sfsecrets?rev=918b6cabf520f6e9a60b1fa7ee7939a211d4ce23" },
+    { name = "sfsecrets", git = "https://github.com/PubPackR/sfsecrets?rev=b87b352cbf1ef1f4fc93a02ddc1c5f7b2b5e335e" },
 ]
 
 [[package]]
@@ -470,10 +468,9 @@ wheels = [
 
 [[package]]
 name = "sfsecrets"
-version = "0.1.0"
-source = { git = "https://github.com/PubPackR/sfsecrets?rev=918b6cabf520f6e9a60b1fa7ee7939a211d4ce23#918b6cabf520f6e9a60b1fa7ee7939a211d4ce23" }
+version = "0.2.0"
+source = { git = "https://github.com/PubPackR/sfsecrets?rev=b87b352cbf1ef1f4fc93a02ddc1c5f7b2b5e335e#b87b352cbf1ef1f4fc93a02ddc1c5f7b2b5e335e" }
 dependencies = [
-    { name = "cryptography" },
     { name = "google-auth" },
     { name = "requests" },
     { name = "urllib3" },
