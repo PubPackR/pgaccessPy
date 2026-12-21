@@ -22,10 +22,10 @@ dev = [
     "pytest==9.1.1",
     # Dev-only, for the reason above. Pinned to the exact commit the consuming
     # folders vendor today (studyflix-apps admanager-ingestion and
-    # admanager-control, func/sfsecrets: sfsecrets 0.2.0), so the suite cannot go
+    # admanager-control, func/sfsecrets: sfsecrets 0.3.0), so the suite cannot go
     # green against a different sfsecrets than the server actually runs. Bump it
     # here whenever those submodules are bumped.
-    "sfsecrets @ git+https://github.com/PubPackR/sfsecrets@b87b352cbf1ef1f4fc93a02ddc1c5f7b2b5e335e",
+    "sfsecrets @ git+https://github.com/PubPackR/sfsecrets@fa1162cb9da28df5ff3921ccc14d2f245f154596",
 ]
 
 [build-system]

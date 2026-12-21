@@ -91,9 +91,8 @@ class CredentialManager:
 
         Only the name goes to sfsecrets. It picks the backend and raises its own
         error when the secret is missing (KeyError on the env backend). key_dir
-        is not passed on: sfsecrets 0.2.0 ignores it with a DeprecationWarning,
-        and its next release refuses it, which would make every connection a
-        TypeError.
+        is not passed on: sfsecrets 0.3.0 refuses it with a TypeError, which
+        would make every connection fail.
         """
         raw = sfsecrets.secret_get(SECRET_NAME)
 

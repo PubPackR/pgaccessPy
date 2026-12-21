@@ -353,7 +353,7 @@ requires-dist = [{ name = "psycopg2-binary", specifier = "==2.9.10" }]
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest", specifier = "==9.1.1" },
-    { name = "sfsecrets", git = "https://github.com/PubPackR/sfsecrets?rev=b87b352cbf1ef1f4fc93a02ddc1c5f7b2b5e335e" },
+    { name = "sfsecrets", git = "https://github.com/PubPackR/sfsecrets?rev=fa1162cb9da28df5ff3921ccc14d2f245f154596" },
 ]
 
 [[package]]
@@ -468,8 +468,8 @@ wheels = [
 
 [[package]]
 name = "sfsecrets"
-version = "0.2.0"
-source = { git = "https://github.com/PubPackR/sfsecrets?rev=b87b352cbf1ef1f4fc93a02ddc1c5f7b2b5e335e#b87b352cbf1ef1f4fc93a02ddc1c5f7b2b5e335e" }
+version = "0.3.0"
+source = { git = "https://github.com/PubPackR/sfsecrets?rev=fa1162cb9da28df5ff3921ccc14d2f245f154596#fa1162cb9da28df5ff3921ccc14d2f245f154596" }
 dependencies = [
     { name = "google-auth" },
     { name = "requests" },
