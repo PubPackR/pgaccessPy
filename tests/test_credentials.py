@@ -38,8 +38,8 @@ def _isolated_secrets_environment(monkeypatch):
     testing what the test is named after. DB_KEY_DIR is unset because setting it
     now warns.
 
-    The cache is keyed by (backend, name, version) and lives for the process, so
-    one test's secret would reach the next without the clear.
+    The cache is keyed by (backend, project, name, version) and lives for the
+    process, so one test's secret would reach the next without the clear.
     """
     monkeypatch.setenv("SF_SECRET_BACKEND", "env")
     monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
@@ -95,10 +95,10 @@ def test_server_mode_resolves_through_sfsecrets_and_builds_config(monkeypatch):
 
 
 def test_resolving_the_secret_raises_no_warning(monkeypatch):
-    """sfsecrets 0.2.0 warns when it is handed key_dir, which belonged to its
-    removed file backend, and its next release refuses it with a TypeError. So
-    nothing reaching sfsecrets may make it warn: an error here means an argument
-    it is about to refuse is still passed on."""
+    """sfsecrets 0.2.0 warned when it was handed key_dir, which belonged to its
+    removed file backend, and 0.3.0 refuses it with a TypeError. So an argument
+    sfsecrets no longer takes fails this test, and so does any warning raised on
+    the way to it."""
     monkeypatch.setenv("DB_MODE", "server")
     _provide_db_connection(monkeypatch)
     with warnings.catch_warnings():
@@ -117,7 +117,7 @@ def _fake_secret_get(payload, seen=None):
 
 def test_only_the_secret_name_reaches_sfsecrets(monkeypatch):
     """key_dir is accepted for now but not passed on, even when a caller gives
-    one: sfsecrets' next release refuses it."""
+    one: sfsecrets 0.3.0 refuses it."""
     seen = {}
     monkeypatch.setenv("DB_MODE", "server")
     monkeypatch.setattr(sfsecrets, "secret_get", _fake_secret_get(json.dumps(

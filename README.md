@@ -120,8 +120,8 @@ Server mode asks sfsecrets for one secret by name,
 `studyflix-postgresql-connection`, and never learns which backend answered:
 Google Secret Manager in production, the `SF_SECRET_STUDYFLIX_POSTGRESQL_CONNECTION`
 environment variable on the `env` backend. Only the name is passed: `key_dir`
-belonged to the file backend, sfsecrets 0.2.0 ignores it with a warning and its
-next release refuses it. What stays in this package is the database shaping —
+belonged to the file backend, and sfsecrets 0.3.0 refuses it with a
+`TypeError`. What stays in this package is the database shaping —
 `sslmode=verify-full`, the certificate path, psycopg2's keyword names. A secret
 that is not a JSON object carrying `host`, `port`, `dbname`, `user` and
 `password` is refused by field name, never by value.
